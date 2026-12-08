@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #0B1B3A;
+  --color-accent: #14B8A6;
+  --color-highlight: #F59E0B;
+  --bg-background: #F1F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F8FAFC;
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  --border-color: #E2E8F0;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-danger: #EF4444;
+}
+
+.dark {
+  --color-primary: #38BDF8;
+  --color-accent: #14B8A6;
+  --color-highlight: #F59E0B;
+  --bg-background: #070E1D;
+  --bg-surface: #0F1A30;
+  --bg-surface-elevated: #162442;
+  --text-main: #F1F5F9;
+  --text-muted: #94A3B8;
+  --border-color: #1E2E4E;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-background);
+    color: var(--text-main);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #14B8A6;
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .hero-gradient {
+    background: radial-gradient(circle at 18% 22%, rgba(20, 184, 166, 0.28), transparent 46%),
+      radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.16), transparent 42%),
+      linear-gradient(135deg, #0B1B3A 0%, #102A54 52%, #0D6E70 100%);
+  }
+
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .dark .glass-panel {
+    background: rgba(15, 26, 48, 0.82);
+  }
+
+  .shimmer-btn {
+    background-image: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Leaflet custom overrides */
+.leaflet-container {
+  font-family: 'Inter', system-ui, sans-serif;
+  z-index: 1;
+}
+
+.nearjob-pin-wrapper {
+  background: transparent;
+  border: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
