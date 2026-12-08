@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -26,6 +26,10 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
 import { useApp } from '@/context/AppContext'
+import { getEmployerApplications } from '@/services/applicationService'
+import { getConversations } from '@/services/messageService'
+import { getNotifications, getReports } from '@/services/adminService'
+import { getAllJobsForAdmin } from '@/services/jobService'
 import { cn } from '@/lib/utils'
 
 interface NavItem {
@@ -48,13 +52,13 @@ const EMPLOYER_GROUPS: NavGroup[] = [
       { to: '/employer', label: 'Dashboard', icon: LayoutDashboard, end: true },
       { to: '/employer/post-job', label: 'Post a Job', icon: PlusCircle },
       { to: '/employer/jobs', label: 'My Jobs', icon: Briefcase },
-      { to: '/employer/applicants', label: 'Applicants', icon: Users, badge: 3 },
+      { to: '/employer/applicants', label: 'Applicants', icon: Users },
     ],
   },
   {
     group: 'Workspace',
     items: [
-      { to: '/employer/messages', label: 'Messages', icon: MessageSquare, badge: 1 },
+      { to: '/employer/messages', label: 'Messages', icon: MessageSquare },
       { to: '/employer/profile', label: 'Business Profile', icon: Building2 },
       { to: '/employer/reviews', label: 'Student Reviews', icon: Star },
       { to: '/employer/settings', label: 'Alerts & Settings', icon: Settings },
@@ -73,8 +77,8 @@ const ADMIN_GROUPS: NavGroup[] = [
   {
     group: 'Moderation',
     items: [
-      { to: '/admin/jobs', label: 'Job Moderation', icon: Briefcase, badge: 2 },
-      { to: '/admin/reports', label: 'Reports & Blocks', icon: Flag, badge: 2 },
+      { to: '/admin/jobs', label: 'Job Moderation', icon: Briefcase },
+      { to: '/admin/reports', label: 'Reports & Blocks', icon: Flag },
       { to: '/admin/reviews', label: 'Reviews Queue', icon: Star },
     ],
   },
@@ -87,11 +91,95 @@ const ADMIN_GROUPS: NavGroup[] = [
 export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [pendingApplicants, setPendingApplicants] = useState(0)
+  const [unreadMessages, setUnreadMessages] = useState(0)
+  const [flaggedJobsCount, setFlaggedJobsCount] = useState(0)
+  const [openReportsCount, setOpenReportsCount] = useState(0)
+  const [unreadNotifs, setUnreadNotifs] = useState(0)
   const { user, darkMode, toggleDarkMode, logout, quickDemoLogin } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
 
-  const groups = role === 'employer' ? EMPLOYER_GROUPS : ADMIN_GROUPS
+  useEffect(() => {
+    let active = true
+    if (role === 'employer') {
+      if (user?.role === 'employer' && user.id) {
+        getEmployerApplications(user.id)
+          .then((apps) => {
+            if (active) {
+              setPendingApplicants(
+                apps.filter((a) => a.status === 'applied' || a.status === 'shortlisted').length
+              )
+            }
+          })
+          .catch(() => {
+            if (active) setPendingApplicants(0)
+          })
+        getConversations('employer', user.id)
+          .then((list) => {
+            if (active) setUnreadMessages(list.reduce((sum, c) => sum + (c.unreadCount || 0), 0))
+          })
+          .catch(() => {
+            if (active) setUnreadMessages(0)
+          })
+        getNotifications('employer')
+          .then((list) => {
+            if (active) setUnreadNotifs(list.filter((n) => !n.read).length)
+          })
+          .catch(() => {
+            if (active) setUnreadNotifs(0)
+          })
+      } else {
+        setPendingApplicants(0)
+        setUnreadMessages(0)
+        setUnreadNotifs(0)
+      }
+    } else {
+      getAllJobsForAdmin()
+        .then((jobs) => {
+          if (active) setFlaggedJobsCount(jobs.filter((j) => j.status === 'flagged').length)
+        })
+        .catch(() => {
+          if (active) setFlaggedJobsCount(0)
+        })
+      getReports()
+        .then((reps) => {
+          const open = reps.filter((r) => r.status === 'open').length
+          if (active) {
+            setOpenReportsCount(open)
+            setUnreadNotifs(open)
+          }
+        })
+        .catch(() => {
+          if (active) {
+            setOpenReportsCount(0)
+            setUnreadNotifs(0)
+          }
+        })
+    }
+    return () => {
+      active = false
+    }
+  }, [role, user?.id, user?.role, location.pathname])
+
+  const groups: NavGroup[] =
+    role === 'employer'
+      ? EMPLOYER_GROUPS.map((grp) => ({
+          ...grp,
+          items: grp.items.map((item) => {
+            if (item.to === '/employer/applicants') return { ...item, badge: pendingApplicants }
+            if (item.to === '/employer/messages') return { ...item, badge: unreadMessages }
+            return item
+          }),
+        }))
+      : ADMIN_GROUPS.map((grp) => ({
+          ...grp,
+          items: grp.items.map((item) => {
+            if (item.to === '/admin/jobs') return { ...item, badge: flaggedJobsCount }
+            if (item.to === '/admin/reports') return { ...item, badge: openReportsCount }
+            return item
+          }),
+        }))
   const portalTitle = role === 'employer' ? 'Employer Workspace' : 'Admin Console'
   const fallbackName = role === 'employer' ? 'Third Wave Roastery' : 'Priya Menon'
 
@@ -384,7 +472,9 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
                 className="relative rounded-full"
               >
                 <Bell className="h-5 w-5 text-text-main" />
-                <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-surface" />
+                {unreadNotifs > 0 && (
+                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-surface" />
+                )}
               </Button>
             </Link>
 

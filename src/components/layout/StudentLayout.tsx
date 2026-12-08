@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
@@ -23,6 +23,8 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
 import { useApp } from '@/context/AppContext'
+import { getConversations } from '@/services/messageService'
+import { getNotifications } from '@/services/adminService'
 import { cn } from '@/lib/utils'
 
 interface NavGroup {
@@ -47,9 +49,37 @@ const MOBILE_BOTTOM_NAV = [
 export function StudentLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [unreadMsgs, setUnreadMsgs] = useState(0)
+  const [unreadNotifs, setUnreadNotifs] = useState(0)
   const { user, savedJobIds, darkMode, toggleDarkMode, logout, quickDemoLogin } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    let active = true
+    if (user?.role === 'student' && user.id) {
+      getConversations('student', user.id)
+        .then((list) => {
+          if (active) setUnreadMsgs(list.reduce((sum, c) => sum + (c.unreadCount || 0), 0))
+        })
+        .catch(() => {
+          if (active) setUnreadMsgs(0)
+        })
+      getNotifications('student')
+        .then((list) => {
+          if (active) setUnreadNotifs(list.filter((n) => !n.read).length)
+        })
+        .catch(() => {
+          if (active) setUnreadNotifs(0)
+        })
+    } else {
+      setUnreadMsgs(0)
+      setUnreadNotifs(0)
+    }
+    return () => {
+      active = false
+    }
+  }, [user?.id, user?.role, location.pathname])
 
   const navGroups: NavGroup[] = [
     {
@@ -74,8 +104,8 @@ export function StudentLayout() {
     {
       label: 'Connect & Account',
       items: [
-        { to: '/student/messages', label: 'Messages', icon: MessageSquare, badge: 2 },
-        { to: '/student/notifications', label: 'Notifications', icon: Bell },
+        { to: '/student/messages', label: 'Messages', icon: MessageSquare, badge: unreadMsgs },
+        { to: '/student/notifications', label: 'Notifications', icon: Bell, badge: unreadNotifs },
         { to: '/student/profile', label: 'Profile & Settings', icon: User },
       ],
     },
@@ -333,7 +363,9 @@ export function StudentLayout() {
                 className="relative rounded-full"
               >
                 <Bell className="h-5 w-5 text-text-main" />
-                <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-surface" />
+                {unreadNotifs > 0 && (
+                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-surface" />
+                )}
               </Button>
             </Link>
 
