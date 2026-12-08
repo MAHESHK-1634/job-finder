@@ -1,10 +1,10 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { Suspense, useState } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { ArrowUpRight, MapPin, Menu, Moon, Sun } from 'lucide-react'
 import { toast } from 'sonner'
 import { BrandLogo } from '@/components/shared/BrandLogo'
 import { Footer } from '@/components/shared/Footer'
+import { PageLoader } from '@/components/shared/PageLoader'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
 import { useApp } from '@/context/AppContext'
@@ -22,7 +22,6 @@ export function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const { user, darkMode, toggleDarkMode } = useApp()
   const navigate = useNavigate()
-  const location = useLocation()
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-text-main">
@@ -185,14 +184,9 @@ export function PublicLayout() {
       </Drawer>
 
       <main className="flex-1 pt-16 overflow-x-hidden">
-        <motion.div
-          key={location.pathname}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18, ease: 'easeOut' }}
-        >
+        <Suspense fallback={<PageLoader />}>
           <Outlet />
-        </motion.div>
+        </Suspense>
       </main>
 
       <Footer />

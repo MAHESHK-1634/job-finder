@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import {
   Bell,
   Bookmark,
@@ -19,6 +18,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { BrandLogo } from '@/components/shared/BrandLogo'
+import { PageLoader } from '@/components/shared/PageLoader'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
@@ -364,15 +364,11 @@ export function StudentLayout() {
         </header>
 
         <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 px-3.5 py-5 pb-24 sm:px-6 md:pb-8 lg:px-8">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="w-full min-w-0"
-          >
-            <Outlet />
-          </motion.div>
+          <div className="w-full min-w-0">
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
       </div>
 

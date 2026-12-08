@@ -1,6 +1,5 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import {
   BarChart3,
   Bell,
@@ -22,6 +21,7 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { BrandLogo } from '@/components/shared/BrandLogo'
+import { PageLoader } from '@/components/shared/PageLoader'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Drawer, DrawerContent } from '@/components/ui/drawer'
@@ -102,14 +102,15 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
 
   const loginRedirect = role === 'admin' ? '/admin/login' : '/login'
 
-  if (!user || user.role !== role) {
-    return <Navigate to={loginRedirect} replace />
-  }
-
   useEffect(() => {
     let active = true
+    if (!user || user.role !== role) {
+      return () => {
+        active = false
+      }
+    }
     if (role === 'employer') {
-      if (user?.role === 'employer' && user.id) {
+      if (user.id) {
         getEmployerApplications(user.id)
           .then((apps) => {
             if (active) {
@@ -167,6 +168,10 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
       active = false
     }
   }, [role, user?.id, user?.role, location.pathname])
+
+  if (!user || user.role !== role) {
+    return <Navigate to={loginRedirect} replace />
+  }
 
   const groups: NavGroup[] =
     role === 'employer'
@@ -416,15 +421,11 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
         </header>
 
         <main className="mx-auto w-full min-w-0 max-w-7xl flex-1 p-3.5 sm:p-6 lg:p-8">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="w-full min-w-0"
-          >
-            <Outlet />
-          </motion.div>
+          <div className="w-full min-w-0">
+            <Suspense fallback={<PageLoader />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
       </div>
     </div>

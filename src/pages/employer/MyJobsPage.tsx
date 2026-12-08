@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Briefcase, CheckCircle2, Edit3, LayoutGrid, PlusCircle, Table2, Trash2, Users, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -28,6 +28,7 @@ import { formatCurrency } from '@/lib/utils'
 import { Job } from '@/types'
 
 export function MyJobsPage() {
+  const navigate = useNavigate()
   const { user } = useApp()
   const employerId = user?.role === 'employer' ? user.id : ''
   const [jobs, setJobs] = useState<Job[]>([])
@@ -184,7 +185,7 @@ export function MyJobsPage() {
           description="Publish your first part-time shift to start receiving local student applications."
           actionLabel="Post a Job"
           onAction={() => {
-            window.location.href = '/employer/post-job'
+            navigate('/employer/post-job')
           }}
         />
       ) : view === 'table' ? (

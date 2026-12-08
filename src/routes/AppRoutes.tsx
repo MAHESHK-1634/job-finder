@@ -1,8 +1,9 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, type ReactNode } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { PublicLayout } from '@/components/layout/PublicLayout'
 import { StudentLayout } from '@/components/layout/StudentLayout'
 import { DashboardLayout } from '@/components/layout/DashboardLayout'
+import { PageLoader } from '@/components/shared/PageLoader'
 import { RouteMetaSync } from '@/components/shared/RouteMetaSync'
 
 // Eagerly loaded landing page for fastest initial paint
@@ -56,15 +57,8 @@ function ScrollToTop() {
   return null
 }
 
-function PageLoader() {
-  return (
-    <div className="flex min-h-[50vh] items-center justify-center p-8">
-      <div className="flex items-center gap-3 rounded-full border border-border bg-surface px-5 py-2.5 shadow-soft">
-        <span className="h-2.5 w-2.5 animate-ping rounded-full bg-teal-500" />
-        <span className="text-xs font-semibold text-text-muted">Loading NearJob...</span>
-      </div>
-    </div>
-  )
+function withPageSuspense(element: ReactNode) {
+  return <Suspense fallback={<PageLoader />}>{element}</Suspense>
 }
 
 export function AppRoutes() {
@@ -72,61 +66,59 @@ export function AppRoutes() {
     <>
       <ScrollToTop />
       <RouteMetaSync />
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          {/* Public Pages */}
-          <Route element={<PublicLayout />}>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/faq" element={<FaqPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
+      <Routes>
+        {/* Public Pages */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
 
-          {/* Auth Pages */}
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        {/* Auth Pages */}
+        <Route path="/login" element={withPageSuspense(<LoginPage />)} />
+        <Route path="/admin/login" element={withPageSuspense(<AdminLoginPage />)} />
+        <Route path="/register" element={withPageSuspense(<RegisterPage />)} />
+        <Route path="/forgot-password" element={withPageSuspense(<ForgotPasswordPage />)} />
 
-          {/* Student Portal */}
-          <Route path="/student" element={<StudentLayout />}>
-            <Route index element={<StudentDashboard />} />
-            <Route path="find-jobs" element={<FindJobsPage />} />
-            <Route path="jobs/:id" element={<JobDetailsPage />} />
-            <Route path="applications" element={<MyApplicationsPage />} />
-            <Route path="saved" element={<SavedJobsPage />} />
-            <Route path="messages" element={<StudentMessagesPage />} />
-            <Route path="notifications" element={<StudentNotificationsPage />} />
-            <Route path="profile" element={<StudentProfilePage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
+        {/* Student Portal */}
+        <Route path="/student" element={<StudentLayout />}>
+          <Route index element={<StudentDashboard />} />
+          <Route path="find-jobs" element={<FindJobsPage />} />
+          <Route path="jobs/:id" element={<JobDetailsPage />} />
+          <Route path="applications" element={<MyApplicationsPage />} />
+          <Route path="saved" element={<SavedJobsPage />} />
+          <Route path="messages" element={<StudentMessagesPage />} />
+          <Route path="notifications" element={<StudentNotificationsPage />} />
+          <Route path="profile" element={<StudentProfilePage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
 
-          {/* Employer Portal */}
-          <Route path="/employer" element={<DashboardLayout role="employer" />}>
-            <Route index element={<EmployerDashboard />} />
-            <Route path="post-job" element={<PostJobPage />} />
-            <Route path="jobs" element={<MyJobsPage />} />
-            <Route path="applicants" element={<ApplicantsPage />} />
-            <Route path="messages" element={<EmployerMessagesPage />} />
-            <Route path="profile" element={<BusinessProfilePage />} />
-            <Route path="reviews" element={<EmployerStudentReviewsPage />} />
-            <Route path="settings" element={<EmployerSettingsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
+        {/* Employer Portal */}
+        <Route path="/employer" element={<DashboardLayout role="employer" />}>
+          <Route index element={<EmployerDashboard />} />
+          <Route path="post-job" element={<PostJobPage />} />
+          <Route path="jobs" element={<MyJobsPage />} />
+          <Route path="applicants" element={<ApplicantsPage />} />
+          <Route path="messages" element={<EmployerMessagesPage />} />
+          <Route path="profile" element={<BusinessProfilePage />} />
+          <Route path="reviews" element={<EmployerStudentReviewsPage />} />
+          <Route path="settings" element={<EmployerSettingsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
 
-          {/* Admin Dashboard */}
-          <Route path="/admin" element={<DashboardLayout role="admin" />}>
-            <Route index element={<AdminOverviewPage />} />
-            <Route path="users" element={<UserManagementPage />} />
-            <Route path="jobs" element={<JobModerationPage />} />
-            <Route path="reports" element={<ReportsModerationPage />} />
-            <Route path="reviews" element={<ReviewsModerationPage />} />
-            <Route path="analytics" element={<AdminAnalyticsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
-      </Suspense>
+        {/* Admin Dashboard */}
+        <Route path="/admin" element={<DashboardLayout role="admin" />}>
+          <Route index element={<AdminOverviewPage />} />
+          <Route path="users" element={<UserManagementPage />} />
+          <Route path="jobs" element={<JobModerationPage />} />
+          <Route path="reports" element={<ReportsModerationPage />} />
+          <Route path="reviews" element={<ReviewsModerationPage />} />
+          <Route path="analytics" element={<AdminAnalyticsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
     </>
   )
 }
