@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /student/applications
+Disallow: /student/saved
+Disallow: /student/messages
+Disallow: /student/notifications
+Disallow: /student/profile
+Disallow: /employer/
+Disallow: /admin/
+
+Sitemap: https://nearjob-tn.vercel.app/sitemap.xml

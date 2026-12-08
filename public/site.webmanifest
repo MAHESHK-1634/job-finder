@@ -1,0 +1,16 @@
+{
+  "name": "NearJob — Tamil Nadu Part-Time Student Jobs",
+  "short_name": "NearJob TN",
+  "description": "Find verified local part-time jobs across all 38 districts of Tamil Nadu.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F1F5F9",
+  "theme_color": "#0B1B3A",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
