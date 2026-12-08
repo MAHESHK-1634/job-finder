@@ -273,7 +273,7 @@ export function AdminOverviewPage() {
             </div>
           </div>
           <div className="h-60 sm:h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={240} minWidth={0}>
               <AreaChart data={growthData}>
                 <defs>
                   <linearGradient id="adminStu" x1="0" y1="0" x2="0" y2="1">
@@ -330,7 +330,7 @@ export function AdminOverviewPage() {
             </div>
           ) : (
             <div className="h-60 sm:h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+              <ResponsiveContainer width="100%" height={240} minWidth={0}>
                 <PieChart>
                   <Pie
                     data={applicationStatusSplit}
@@ -361,7 +361,7 @@ export function AdminOverviewPage() {
           </h2>
           <p className="text-xs text-text-muted mb-4">Active listings vs confirmed hires</p>
           <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={240} minWidth={0}>
               <BarChart data={categoryBreakdown}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#94A3B8" strokeOpacity={0.25} vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />

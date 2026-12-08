@@ -135,7 +135,7 @@ export function EmployerDashboard() {
             </div>
           </div>
           <div className="h-60 sm:h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={240} minWidth={0}>
               <AreaChart data={weeklyPerf}>
                 <defs>
                   <linearGradient id="empViews" x1="0" y1="0" x2="0" y2="1">

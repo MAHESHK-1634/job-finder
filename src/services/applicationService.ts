@@ -4,6 +4,7 @@ import {
   getDoc,
   getDocs,
   increment,
+  limit,
   query,
   setDoc,
   updateDoc,
@@ -19,7 +20,11 @@ function sortByAppliedDesc(apps: Application[]): Application[] {
 
 export async function getStudentApplications(studentId: string): Promise<Application[]> {
   if (!studentId) return []
-  const q = query(collection(firestore, 'applications'), where('studentId', '==', studentId))
+  const q = query(
+    collection(firestore, 'applications'),
+    where('studentId', '==', studentId),
+    limit(150)
+  )
   const snap = await getDocs(q)
   return sortByAppliedDesc(
     dedupeById(snap.docs.map((d) => ({ ...(d.data() as Application), id: d.id })))
@@ -28,7 +33,11 @@ export async function getStudentApplications(studentId: string): Promise<Applica
 
 export async function getEmployerApplications(employerId: string): Promise<Application[]> {
   if (!employerId) return []
-  const q = query(collection(firestore, 'applications'), where('employerId', '==', employerId))
+  const q = query(
+    collection(firestore, 'applications'),
+    where('employerId', '==', employerId),
+    limit(150)
+  )
   const snap = await getDocs(q)
   return sortByAppliedDesc(
     dedupeById(snap.docs.map((d) => ({ ...(d.data() as Application), id: d.id })))

@@ -160,7 +160,7 @@ export function AdminAnalyticsPage() {
             User Registrations Growth
           </h2>
           <div className="h-64 sm:h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={256} minWidth={0}>
               <AreaChart data={growthSlice}>
                 <defs>
                   <linearGradient id="stuGrad" x1="0" y1="0" x2="0" y2="1">
@@ -191,7 +191,7 @@ export function AdminAnalyticsPage() {
             Category Hiring Funnel
           </h2>
           <div className="h-64 sm:h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={256} minWidth={0}>
               <BarChart data={categoryBreakdown}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#94A3B8" strokeOpacity={0.25} vertical={false} />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />

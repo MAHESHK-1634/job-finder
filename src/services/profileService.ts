@@ -4,11 +4,12 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   query,
   setDoc,
   where,
 } from 'firebase/firestore'
-import { AvailabilityState, Employer, Review, Student } from '@/types'
+import { Employer, Review, Student } from '@/types'
 import { dedupeById, firestore, stripUndefined } from '@/lib/firebase'
 
 export async function getStudentById(id: string): Promise<Student | null> {
@@ -33,13 +34,6 @@ export async function updateStudentProfile(id: string, patch: Partial<Student>):
   }
   const updated = await getDoc(ref)
   return { ...(updated.data() as Student), id: updated.id }
-}
-
-export async function updateStudentAvailability(
-  id: string,
-  availability: Record<string, Record<string, AvailabilityState>>
-): Promise<void> {
-  await setDoc(doc(firestore, 'students', id), { availability }, { merge: true })
 }
 
 export async function getEmployerById(id: string): Promise<Employer | null> {
@@ -73,14 +67,14 @@ export async function getReviews(filter?: {
   let snap
   if (filter?.targetId) {
     snap = await getDocs(
-      query(collection(firestore, 'reviews'), where('targetId', '==', filter.targetId))
+      query(collection(firestore, 'reviews'), where('targetId', '==', filter.targetId), limit(100))
     )
   } else if (filter?.targetType) {
     snap = await getDocs(
-      query(collection(firestore, 'reviews'), where('targetType', '==', filter.targetType))
+      query(collection(firestore, 'reviews'), where('targetType', '==', filter.targetType), limit(100))
     )
   } else {
-    snap = await getDocs(collection(firestore, 'reviews'))
+    snap = await getDocs(query(collection(firestore, 'reviews'), limit(100)))
   }
   let list = dedupeById(snap.docs.map((d) => ({ ...(d.data() as Review), id: d.id })))
   if (filter?.targetId && filter?.targetType) {

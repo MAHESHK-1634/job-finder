@@ -5,6 +5,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   query,
   setDoc,
   updateDoc,
@@ -82,10 +83,15 @@ function normalizeJobDoc(id: string, data: Record<string, unknown>): Job {
 }
 
 export async function getJobs(filters?: JobFilters): Promise<Job[]> {
-  const snap = await getDocs(collection(firestore, 'jobs'))
+  const q = query(
+    collection(firestore, 'jobs'),
+    where('status', '==', 'active'),
+    limit(150)
+  )
+  const snap = await getDocs(q)
   let list = dedupeById(
     snap.docs.map((d) => normalizeJobDoc(d.id, d.data() as Record<string, unknown>))
-  ).filter((j) => j.status === 'active')
+  )
 
   if (filters?.query) {
     const q = filters.query.toLowerCase()
@@ -150,14 +156,14 @@ export async function getJobs(filters?: JobFilters): Promise<Job[]> {
 }
 
 export async function getAllJobsForAdmin(): Promise<Job[]> {
-  const snap = await getDocs(collection(firestore, 'jobs'))
+  const snap = await getDocs(query(collection(firestore, 'jobs'), limit(250)))
   return dedupeById(
     snap.docs.map((d) => normalizeJobDoc(d.id, d.data() as Record<string, unknown>))
   ).sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime())
 }
 
 export async function getEmployerJobs(employerId: string): Promise<Job[]> {
-  const q = query(collection(firestore, 'jobs'), where('employerId', '==', employerId))
+  const q = query(collection(firestore, 'jobs'), where('employerId', '==', employerId), limit(100))
   const snap = await getDocs(q)
   return dedupeById(
     snap.docs.map((d) => normalizeJobDoc(d.id, d.data() as Record<string, unknown>))

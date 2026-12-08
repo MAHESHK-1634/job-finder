@@ -320,8 +320,8 @@ export async function loginWithEmail(payload: LoginPayload): Promise<AuthUser> {
     }
 
     const code = (err as { code?: string })?.code
-    // Provision the requested account in Firebase Auth & Firestore collections if not created yet
-    if (payload.role && (code === 'auth/user-not-found' || code === 'auth/invalid-credential')) {
+    // For explicit demo provisioning only if the account does not exist yet
+    if (payload.role && code === 'auth/user-not-found') {
       if (payload.role === 'student') {
         return registerStudent({
           name: 'Aarav Sharma',
@@ -368,14 +368,6 @@ export async function loginWithEmail(payload: LoginPayload): Promise<AuthUser> {
       return adminUser
     }
 
-    // Fallback check against Firestore collections if user was added directly into Firestore
-    const fsUser = await loginFromFirestoreCollection(email, payload.password, payload.role).catch(
-      () => null
-    )
-    if (fsUser) {
-      saveCachedAuthUser(fsUser)
-      return fsUser
-    }
     throw err
   }
 }

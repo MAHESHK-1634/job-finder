@@ -3,9 +3,9 @@ import {
   collection,
   doc,
   getDocs,
+  limit,
   query,
   setDoc,
-  updateDoc,
   where,
 } from 'firebase/firestore'
 import { ChatMessage, Conversation, UserRole } from '@/types'
@@ -14,14 +14,18 @@ import { dedupeById, firestore, stripUndefined } from '@/lib/firebase'
 export async function getConversations(role: UserRole, userId: string): Promise<Conversation[]> {
   if (!userId) return []
   const field = role === 'student' ? 'studentId' : 'employerId'
-  const q = query(collection(firestore, 'conversations'), where(field, '==', userId))
+  const q = query(collection(firestore, 'conversations'), where(field, '==', userId), limit(50))
   const snap = await getDocs(q)
   return dedupeById(snap.docs.map((d) => ({ ...(d.data() as Conversation), id: d.id })))
 }
 
 export async function getMessages(conversationId: string): Promise<ChatMessage[]> {
   if (!conversationId) return []
-  const q = query(collection(firestore, 'messages'), where('conversationId', '==', conversationId))
+  const q = query(
+    collection(firestore, 'messages'),
+    where('conversationId', '==', conversationId),
+    limit(100)
+  )
   const snap = await getDocs(q)
   return dedupeById(
     snap.docs.map((d) => ({ ...(d.data() as ChatMessage), id: d.id }))
@@ -49,11 +53,15 @@ export async function sendMessage(
     attachment,
   })
   const docRef = await addDoc(collection(firestore, 'messages'), newMsg)
-  await updateDoc(doc(firestore, 'conversations', conversationId), {
-    lastMessage: text,
-    lastTimestamp: 'Just now',
-    unreadCount: 0,
-  })
+  await setDoc(
+    doc(firestore, 'conversations', conversationId),
+    {
+      lastMessage: text,
+      lastTimestamp: 'Just now',
+      unreadCount: 0,
+    },
+    { merge: true }
+  )
   return { ...newMsg, id: docRef.id } as ChatMessage
 }
 

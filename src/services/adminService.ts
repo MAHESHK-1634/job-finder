@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   query,
   updateDoc,
   where,
@@ -16,12 +17,11 @@ import {
   ReportItem,
   Student,
   UserRole,
-  VerificationStatus,
 } from '@/types'
 import { dedupeById, firestore } from '@/lib/firebase'
 
 export async function getNotifications(role: UserRole): Promise<NotificationItem[]> {
-  const q = query(collection(firestore, 'notifications'), where('userRole', '==', role))
+  const q = query(collection(firestore, 'notifications'), where('userRole', '==', role), limit(50))
   const snap = await getDocs(q)
   return dedupeById(snap.docs.map((d) => ({ ...(d.data() as NotificationItem), id: d.id })))
 }
@@ -39,7 +39,7 @@ export async function markAllNotificationsRead(role: UserRole): Promise<void> {
 }
 
 export async function getAllStudents(): Promise<Student[]> {
-  const snap = await getDocs(collection(firestore, 'students'))
+  const snap = await getDocs(query(collection(firestore, 'students'), limit(250)))
   return dedupeById(
     snap.docs.map((d) => {
       const data = d.data() as Student & { password?: string }
@@ -51,7 +51,7 @@ export async function getAllStudents(): Promise<Student[]> {
 }
 
 export async function getAllEmployers(): Promise<Employer[]> {
-  const snap = await getDocs(collection(firestore, 'employers'))
+  const snap = await getDocs(query(collection(firestore, 'employers'), limit(250)))
   return dedupeById(
     snap.docs.map((d) => {
       const data = d.data() as Employer & { password?: string }
@@ -63,7 +63,7 @@ export async function getAllEmployers(): Promise<Employer[]> {
 }
 
 export async function getAllApplicationsForAdmin(): Promise<Application[]> {
-  const snap = await getDocs(collection(firestore, 'applications'))
+  const snap = await getDocs(query(collection(firestore, 'applications'), limit(300)))
   return dedupeById(snap.docs.map((d) => ({ ...(d.data() as Application), id: d.id })))
 }
 
@@ -81,15 +81,8 @@ export async function deleteUser(type: 'student' | 'employer', id: string): Prom
   await deleteDoc(doc(firestore, col, id))
 }
 
-export async function verifyEmployer(employerId: string, status: VerificationStatus): Promise<void> {
-  await updateDoc(doc(firestore, 'employers', employerId), {
-    verificationStatus: status,
-    verified: status === 'verified',
-  })
-}
-
 export async function getReports(): Promise<ReportItem[]> {
-  const snap = await getDocs(collection(firestore, 'reports'))
+  const snap = await getDocs(query(collection(firestore, 'reports'), limit(150)))
   return dedupeById(snap.docs.map((d) => ({ ...(d.data() as ReportItem), id: d.id })))
 }
 

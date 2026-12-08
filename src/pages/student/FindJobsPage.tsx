@@ -41,19 +41,27 @@ export function FindJobsPage() {
   const [sortBy, setSortBy] = useState<'match' | 'openings' | 'pay' | 'newest'>('match')
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false)
   const [jobs, setJobs] = useState<Job[]>([])
+  const [loading, setLoading] = useState(true)
+  const [visibleCount, setVisibleCount] = useState(9)
 
   const loadJobs = async () => {
-    const list = await getJobs({
-      query,
-      location: filters.location,
-      hoursWindow: filters.hoursWindow,
-      categoryId: filters.categoryId,
-      minPay: filters.minPay,
-      jobType: filters.jobType,
-      urgentOnly: filters.urgentOnly,
-      sortBy,
-    })
-    setJobs(list)
+    setLoading(true)
+    try {
+      const list = await getJobs({
+        query,
+        location: filters.location,
+        hoursWindow: filters.hoursWindow,
+        categoryId: filters.categoryId,
+        minPay: filters.minPay,
+        jobType: filters.jobType,
+        urgentOnly: filters.urgentOnly,
+        sortBy,
+      })
+      setJobs(list)
+      setVisibleCount(9)
+    } finally {
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -170,8 +178,17 @@ export function FindJobsPage() {
         </div>
       </div>
 
-      {/* Full-Width 3-Column Job Cards Grid */}
-      {jobs.length === 0 ? (
+      {/* Full-Width 3-Column Job Cards Grid with Smooth Pagination */}
+      {loading ? (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-56 animate-pulse rounded-card border border-border bg-surface p-5"
+            />
+          ))}
+        </div>
+      ) : jobs.length === 0 ? (
         <EmptyState
           title="No jobs match these filters"
           description="Try another place name, adjust your hours filter, or reset filters."
@@ -179,15 +196,28 @@ export function FindJobsPage() {
           onAction={resetAll}
         />
       ) : (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {jobs.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              isSaved={savedJobIds.includes(job.id)}
-              onToggleSave={toggleSaveJob}
-            />
-          ))}
+        <div className="space-y-6">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {jobs.slice(0, visibleCount).map((job) => (
+              <JobCard
+                key={job.id}
+                job={job}
+                isSaved={savedJobIds.includes(job.id)}
+                onToggleSave={toggleSaveJob}
+              />
+            ))}
+          </div>
+          {visibleCount < jobs.length && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => setVisibleCount((c) => c + 9)}
+              >
+                Load More Shifts ({jobs.length - visibleCount} remaining)
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
