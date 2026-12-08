@@ -52,17 +52,18 @@ export function LoginPage() {
   }
 
   const fillDemo = async (role: UserRole) => {
-    const emailMap: Record<UserRole, string> = {
-      student: 'aarav.sharma@nearjob.in',
-      employer: 'hiring@thirdwavebrew.in',
-      admin: 'admin@nearjob.in',
+    const creds: Record<UserRole, { email: string; password: string }> = {
+      student: { email: 'student@gmail.com', password: 'student@123' },
+      employer: { email: 'employe@gmail.com', password: 'employe@123' },
+      admin: { email: 'admin@gmail.com', password: 'admin@123' },
     }
-    setValue('email', emailMap[role])
-    setValue('password', 'Password@123')
+    const { email, password } = creds[role]
+    setValue('email', email)
+    setValue('password', password)
     try {
       const user = await loginWithEmail({
-        email: emailMap[role],
-        password: 'Password@123',
+        email,
+        password,
         role,
       })
       setAuthUser(user)
@@ -201,25 +202,30 @@ export function LoginPage() {
             <p className="text-xs font-bold uppercase tracking-wider text-text-muted">
               1-Click Demo Account Access
             </p>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" size="sm" onClick={() => fillDemo('student')}>
                 Student
               </Button>
               <Button type="button" variant="outline" size="sm" onClick={() => fillDemo('employer')}>
                 Employer
               </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => fillDemo('admin')}>
-                Admin
-              </Button>
             </div>
           </div>
 
-          <p className="text-center text-sm text-text-muted">
-            New to NearJob?{' '}
-            <Link to="/register" className="font-semibold text-teal-600 hover:underline dark:text-teal-300">
-              Create an account
-            </Link>
-          </p>
+          <div className="space-y-2 text-center text-sm text-text-muted">
+            <p>
+              New to NearJob?{' '}
+              <Link to="/register" className="font-semibold text-teal-600 hover:underline dark:text-teal-300">
+                Create an account
+              </Link>
+            </p>
+            <p className="text-xs">
+              Platform Administrator?{' '}
+              <Link to="/admin/login" className="font-semibold text-navy hover:underline dark:text-teal-300">
+                Admin Console Login →
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

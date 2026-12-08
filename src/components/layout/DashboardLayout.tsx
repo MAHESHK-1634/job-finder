@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   BarChart3,
@@ -96,9 +96,15 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
   const [flaggedJobsCount, setFlaggedJobsCount] = useState(0)
   const [openReportsCount, setOpenReportsCount] = useState(0)
   const [unreadNotifs, setUnreadNotifs] = useState(0)
-  const { user, darkMode, toggleDarkMode, logout, quickDemoLogin } = useApp()
+  const { user, darkMode, toggleDarkMode, logout } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
+
+  const loginRedirect = role === 'admin' ? '/admin/login' : '/login'
+
+  if (!user || user.role !== role) {
+    return <Navigate to={loginRedirect} replace />
+  }
 
   useEffect(() => {
     let active = true
@@ -264,61 +270,20 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
 
         <div className="border-t border-white/10 p-3 space-y-2.5">
           {!collapsed && (
-            <>
-              <div className="rounded-control border border-teal-400/25 bg-white/10 p-3 backdrop-blur">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-300">
-                    {role === 'admin' ? 'Control Center' : 'Hiring Hub'}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-teal-300">
-                    <span className="h-2 w-2 rounded-full bg-teal-400" />
-                    Live
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-xs font-bold text-white">
-                  Tamil Nadu Only
-                </p>
+            <div className="rounded-control border border-teal-400/25 bg-white/10 p-3 backdrop-blur">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-slate-300">
+                  {role === 'admin' ? 'Control Center' : 'Hiring Hub'}
+                </span>
+                <span className="inline-flex items-center gap-1 text-teal-300">
+                  <span className="h-2 w-2 rounded-full bg-teal-400" />
+                  Live
+                </span>
               </div>
-
-              <div className="grid grid-cols-3 gap-1 rounded-control bg-white/10 p-1 text-[10px] font-bold">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await quickDemoLogin('student')
-                    navigate('/student')
-                  }}
-                  className="rounded-lg py-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-                >
-                  Student
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await quickDemoLogin('employer')
-                    navigate('/employer')
-                  }}
-                  className={cn(
-                    'rounded-lg py-1.5 text-center',
-                    role === 'employer' ? 'bg-teal-500 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                  )}
-                >
-                  Employer
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await quickDemoLogin('admin')
-                    navigate('/admin')
-                  }}
-                  className={cn(
-                    'rounded-lg py-1.5 text-center',
-                    role === 'admin' ? 'bg-teal-500 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                  )}
-                >
-                  Admin
-                </button>
-              </div>
-            </>
+              <p className="mt-1 truncate text-xs font-bold text-white">
+                Tamil Nadu Only
+              </p>
+            </div>
           )}
           <div className="flex items-center gap-2">
             <Link to="/" className="flex-1">
@@ -337,7 +302,7 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
                 title="Sign Out"
                 onClick={() => {
                   logout()
-                  navigate('/login')
+                  navigate(loginRedirect)
                 }}
                 className="px-2.5 text-rose-300 hover:bg-rose-500/20 hover:text-rose-200"
               >
@@ -361,47 +326,6 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
             {renderLinks(false, () => setMobileOpen(false))}
           </div>
           <div className="border-t border-white/10 p-4 space-y-2.5">
-            <div className="grid grid-cols-3 gap-1 rounded-control bg-white/10 p-1 text-[11px] font-bold">
-              <button
-                type="button"
-                onClick={async () => {
-                  await quickDemoLogin('student')
-                  setMobileOpen(false)
-                  navigate('/student')
-                }}
-                className="rounded-lg py-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-              >
-                Student
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  await quickDemoLogin('employer')
-                  setMobileOpen(false)
-                  navigate('/employer')
-                }}
-                className={cn(
-                  'rounded-lg py-1.5 text-center',
-                  role === 'employer' ? 'bg-teal-500 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                )}
-              >
-                Employer
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  await quickDemoLogin('admin')
-                  setMobileOpen(false)
-                  navigate('/admin')
-                }}
-                className={cn(
-                  'rounded-lg py-1.5 text-center',
-                  role === 'admin' ? 'bg-teal-500 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'
-                )}
-              >
-                Admin
-              </button>
-            </div>
             <Link to="/" onClick={() => setMobileOpen(false)} className="block">
               <Button
                 variant="outline"
@@ -416,7 +340,7 @@ export function DashboardLayout({ role }: { role: 'employer' | 'admin' }) {
               onClick={() => {
                 logout()
                 setMobileOpen(false)
-                navigate('/login')
+                navigate(loginRedirect)
               }}
             >
               <LogOut className="h-4 w-4" />

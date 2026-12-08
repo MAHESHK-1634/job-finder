@@ -1,9 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0B1B3A" />
-  <path
-    d="M32 14C23.7157 14 17 20.7157 17 29C17 39.5 32 52 32 52C32 52 47 39.5 47 29C47 20.7157 39.2843 14 32 14Z"
-    fill="#14B8A6"
-  />
-  <circle cx="32" cy="29" r="6.5" fill="#0B1B3A" />
-  <circle cx="32" cy="29" r="3" fill="#F59E0B" />
+  <defs>
+    <linearGradient id="njGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B1B3A" />
+      <stop offset="100%" stop-color="#0D9488" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#njGrad)" />
+  <g transform="translate(8, 8) scale(2)">
+    <path
+      d="M12 2C7.86 2 4.5 5.36 4.5 9.5C4.5 14.95 10.69 20.66 11.46 21.35C11.77 21.62 12.23 21.62 12.54 21.35C13.31 20.66 19.5 14.95 19.5 9.5C19.5 5.36 16.14 2 12 2Z"
+      stroke="#FFFFFF"
+      stroke-width="2"
+    />
+    <rect x="8.5" y="7" width="7" height="5" rx="1.2" fill="#14B8A6" stroke="#FFFFFF" stroke-width="1.4" />
+    <circle cx="17.5" cy="5.5" r="2.2" fill="#F59E0B" />
+  </g>
 </svg>

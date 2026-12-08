@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Bell,
@@ -51,9 +51,11 @@ export function StudentLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [unreadMsgs, setUnreadMsgs] = useState(0)
   const [unreadNotifs, setUnreadNotifs] = useState(0)
-  const { user, savedJobIds, darkMode, toggleDarkMode, logout, quickDemoLogin } = useApp()
+  const { user, savedJobIds, darkMode, toggleDarkMode, logout } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
+
+  const isAuthenticatedStudent = Boolean(user && user.role === 'student')
 
   useEffect(() => {
     let active = true
@@ -81,35 +83,52 @@ export function StudentLayout() {
     }
   }, [user?.id, user?.role, location.pathname])
 
-  const navGroups: NavGroup[] = [
-    {
-      label: 'Discover',
-      items: [
-        { to: '/student', label: 'Dashboard', icon: Home, end: true },
-        { to: '/student/find-jobs', label: 'Find Jobs', icon: Compass },
-      ],
-    },
-    {
-      label: 'My Work',
-      items: [
-        { to: '/student/applications', label: 'Applications', icon: FileCheck2 },
+  if (!user) {
+    return <Navigate to="/register" replace />
+  }
+  if (user.role !== 'student') {
+    return <Navigate to="/login" replace />
+  }
+
+  const navGroups: NavGroup[] = isAuthenticatedStudent
+    ? [
         {
-          to: '/student/saved',
-          label: 'Saved Jobs',
-          icon: Bookmark,
-          badge: savedJobIds.length,
+          label: 'Discover',
+          items: [
+            { to: '/student', label: 'Dashboard', icon: Home, end: true },
+            { to: '/student/find-jobs', label: 'Find Jobs', icon: Compass },
+          ],
         },
-      ],
-    },
-    {
-      label: 'Connect & Account',
-      items: [
-        { to: '/student/messages', label: 'Messages', icon: MessageSquare, badge: unreadMsgs },
-        { to: '/student/notifications', label: 'Notifications', icon: Bell, badge: unreadNotifs },
-        { to: '/student/profile', label: 'Profile & Settings', icon: User },
-      ],
-    },
-  ]
+        {
+          label: 'My Work',
+          items: [
+            { to: '/student/applications', label: 'Applications', icon: FileCheck2 },
+            {
+              to: '/student/saved',
+              label: 'Saved Jobs',
+              icon: Bookmark,
+              badge: savedJobIds.length,
+            },
+          ],
+        },
+        {
+          label: 'Connect & Account',
+          items: [
+            { to: '/student/messages', label: 'Messages', icon: MessageSquare, badge: unreadMsgs },
+            { to: '/student/notifications', label: 'Notifications', icon: Bell, badge: unreadNotifs },
+            { to: '/student/profile', label: 'Profile & Settings', icon: User },
+          ],
+        },
+      ]
+    : [
+        {
+          label: 'Explore Tamil Nadu',
+          items: [
+            { to: '/student/find-jobs', label: 'Find Jobs', icon: Compass },
+            { to: '/login', label: 'Sign In', icon: User },
+          ],
+        },
+      ]
 
   const getPageTitle = () => {
     const path = location.pathname
@@ -194,44 +213,18 @@ export function StudentLayout() {
 
         <div className="border-t border-white/10 p-3 space-y-2.5">
           {!collapsed && (
-            <>
-              <div className="rounded-control border border-teal-400/25 bg-white/10 p-3 backdrop-blur">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="text-slate-300">Campus Hub</span>
-                  <span className="inline-flex items-center gap-1 text-teal-300">
-                    <span className="h-2 w-2 rounded-full bg-teal-400" />
-                    Active
-                  </span>
-                </div>
-                <p className="mt-1 truncate text-xs font-bold text-white">
-                  {user?.area ?? 'Anna Nagar, Chennai'} · TN
-                </p>
+            <div className="rounded-control border border-teal-400/25 bg-white/10 p-3 backdrop-blur">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-slate-300">Campus Hub</span>
+                <span className="inline-flex items-center gap-1 text-teal-300">
+                  <span className="h-2 w-2 rounded-full bg-teal-400" />
+                  Active
+                </span>
               </div>
-
-              <div className="grid grid-cols-3 gap-1 rounded-control bg-white/10 p-1 text-[10px] font-bold">
-                <span className="rounded-lg bg-teal-500 py-1.5 text-center text-white">Student</span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await quickDemoLogin('employer')
-                    navigate('/employer')
-                  }}
-                  className="rounded-lg py-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-                >
-                  Employer
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await quickDemoLogin('admin')
-                    navigate('/admin')
-                  }}
-                  className="rounded-lg py-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-                >
-                  Admin
-                </button>
-              </div>
-            </>
+              <p className="mt-1 truncate text-xs font-bold text-white">
+                {user?.area ?? 'Anna Nagar, Chennai'} · TN
+              </p>
+            </div>
           )}
 
           <div className="flex items-center gap-2">
@@ -276,31 +269,6 @@ export function StudentLayout() {
           </div>
 
           <div className="border-t border-white/10 p-4 space-y-2.5">
-            <div className="grid grid-cols-3 gap-1 rounded-control bg-white/10 p-1 text-[11px] font-bold">
-              <span className="rounded-lg bg-teal-500 py-1.5 text-center text-white">Student</span>
-              <button
-                type="button"
-                onClick={async () => {
-                  await quickDemoLogin('employer')
-                  setDrawerOpen(false)
-                  navigate('/employer')
-                }}
-                className="rounded-lg py-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-              >
-                Employer
-              </button>
-              <button
-                type="button"
-                onClick={async () => {
-                  await quickDemoLogin('admin')
-                  setDrawerOpen(false)
-                  navigate('/admin')
-                }}
-                className="rounded-lg py-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-              >
-                Admin
-              </button>
-            </div>
             <Link to="/" onClick={() => setDrawerOpen(false)} className="block">
               <Button
                 variant="outline"
@@ -355,33 +323,43 @@ export function StudentLayout() {
               {darkMode ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-text-main" />}
             </Button>
 
-            <Link to="/student/notifications">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Notifications"
-                className="relative rounded-full"
-              >
-                <Bell className="h-5 w-5 text-text-main" />
-                {unreadNotifs > 0 && (
-                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-surface" />
-                )}
-              </Button>
-            </Link>
+            {isAuthenticatedStudent ? (
+              <>
+                <Link to="/student/notifications">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Notifications"
+                    className="relative rounded-full"
+                  >
+                    <Bell className="h-5 w-5 text-text-main" />
+                    {unreadNotifs > 0 && (
+                      <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-amber-500 ring-2 ring-surface" />
+                    )}
+                  </Button>
+                </Link>
 
-            <Link
-              to="/student/profile"
-              className="flex items-center gap-2 rounded-full border border-border bg-surface-elevated py-1 pl-1 pr-3 hover:border-teal-500/50 transition-colors"
-            >
-              <Avatar
-                src={user?.avatar}
-                alt={user?.name ?? 'Aarav Sharma'}
-                className="h-8 w-8"
-              />
-              <span className="hidden sm:inline text-xs font-semibold text-text-main max-w-[120px] truncate">
-                {user?.name ?? 'Aarav Sharma'}
-              </span>
-            </Link>
+                <Link
+                  to="/student/profile"
+                  className="flex items-center gap-2 rounded-full border border-border bg-surface-elevated py-1 pl-1 pr-3 hover:border-teal-500/50 transition-colors"
+                >
+                  <Avatar
+                    src={user?.avatar}
+                    alt={user?.name ?? 'Student'}
+                    className="h-8 w-8"
+                  />
+                  <span className="hidden sm:inline text-xs font-semibold text-text-main max-w-[120px] truncate">
+                    {user?.name ?? 'Student'}
+                  </span>
+                </Link>
+              </>
+            ) : (
+              <Link to="/login">
+                <Button variant="accent" size="sm" className="rounded-full px-4">
+                  Sign In
+                </Button>
+              </Link>
+            )}
           </div>
         </header>
 
@@ -399,32 +377,34 @@ export function StudentLayout() {
       </div>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav
-        aria-label="Student mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface shadow-[0_-4px_18px_rgba(11,27,58,0.08)] md:hidden"
-      >
-        {MOBILE_BOTTOM_NAV.map((item) => {
-          const Icon = item.icon
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                cn(
-                  'flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
-                  isActive
-                    ? 'text-teal-600 dark:text-teal-300'
-                    : 'text-text-muted hover:text-text-main'
-                )
-              }
-            >
-              <Icon className="h-5 w-5" />
-              <span>{item.label}</span>
-            </NavLink>
-          )
-        })}
-      </nav>
+      {isAuthenticatedStudent && (
+        <nav
+          aria-label="Student mobile navigation"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border bg-surface shadow-[0_-4px_18px_rgba(11,27,58,0.08)] md:hidden"
+        >
+          {MOBILE_BOTTOM_NAV.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) =>
+                  cn(
+                    'flex min-h-[58px] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                    isActive
+                      ? 'text-teal-600 dark:text-teal-300'
+                      : 'text-text-muted hover:text-text-main'
+                  )
+                }
+              >
+                <Icon className="h-5 w-5" />
+                <span>{item.label}</span>
+              </NavLink>
+            )
+          })}
+        </nav>
+      )}
     </div>
   )
 }

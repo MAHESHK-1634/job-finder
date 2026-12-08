@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowUpRight, MapPin, Menu, Moon, Sun } from 'lucide-react'
+import { toast } from 'sonner'
 import { BrandLogo } from '@/components/shared/BrandLogo'
 import { Footer } from '@/components/shared/Footer'
 import { Button } from '@/components/ui/button'
@@ -19,17 +20,9 @@ const NAV_LINKS = [
 
 export function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const { user, darkMode, toggleDarkMode, quickDemoLogin } = useApp()
+  const { user, darkMode, toggleDarkMode } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
-
-  const handlePortalJump = async (role: 'student' | 'employer' | 'admin') => {
-    await quickDemoLogin(role)
-    setMobileOpen(false)
-    if (role === 'student') navigate('/student')
-    if (role === 'employer') navigate('/employer')
-    if (role === 'admin') navigate('/admin')
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-text-main">
@@ -52,8 +45,15 @@ export function PublicLayout() {
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
-                to={item.to}
+                to={item.to === '/student/find-jobs' && !user ? '/register' : item.to}
                 end={item.to === '/'}
+                onClick={(e) => {
+                  if (item.to === '/student/find-jobs' && !user) {
+                    e.preventDefault()
+                    toast.info('Please sign up or sign in to browse Tamil Nadu jobs.')
+                    navigate('/register')
+                  }
+                }}
                 className={({ isActive }) =>
                   cn(
                     'rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-150',
@@ -145,9 +145,16 @@ export function PublicLayout() {
             {NAV_LINKS.map((item) => (
               <NavLink
                 key={item.to}
-                to={item.to}
+                to={item.to === '/student/find-jobs' && !user ? '/register' : item.to}
                 end={item.to === '/'}
-                onClick={() => setMobileOpen(false)}
+                onClick={(e) => {
+                  setMobileOpen(false)
+                  if (item.to === '/student/find-jobs' && !user) {
+                    e.preventDefault()
+                    toast.info('Please sign up or sign in to browse Tamil Nadu jobs.')
+                    navigate('/register')
+                  }
+                }}
                 className={({ isActive }) =>
                   cn(
                     'rounded-control px-4 py-3 text-sm font-semibold transition-colors',
@@ -173,23 +180,6 @@ export function PublicLayout() {
                 Create Free Account
               </Button>
             </Link>
-          </div>
-
-          <div className="space-y-2 border-t border-border pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-text-muted">
-              Quick Demo Portals
-            </p>
-            <div className="grid grid-cols-1 gap-2">
-              <Button variant="outline" size="sm" onClick={() => handlePortalJump('student')}>
-                Student Portal Demo
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => handlePortalJump('employer')}>
-                Employer Portal Demo
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => handlePortalJump('admin')}>
-                Admin Panel Demo
-              </Button>
-            </div>
           </div>
         </DrawerContent>
       </Drawer>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { toast } from 'sonner'
 import {
   ArrowRight,
   ArrowUpRight,
@@ -39,7 +40,7 @@ export function LandingPage() {
   const [location, setLocation] = useState('')
   const [categoryId, setCategoryId] = useState('all')
   const [howTab, setHowTab] = useState<'student' | 'employer'>('student')
-  const { savedJobIds, toggleSaveJob, quickDemoLogin } = useApp()
+  const { user, savedJobIds, toggleSaveJob } = useApp()
   const navigate = useNavigate()
   const [activeJobs, setActiveJobs] = useState<Job[]>([])
   const [employers, setEmployers] = useState<Employer[]>([])
@@ -55,17 +56,26 @@ export function LandingPage() {
 
   const featuredJobs = activeJobs.slice(0, 6)
 
+  const goToJobsOrSignup = (targetPath: string) => {
+    if (!user) {
+      toast.info('Please create an account to browse and apply for Tamil Nadu jobs.')
+      navigate('/register')
+      return
+    }
+    navigate(targetPath)
+  }
+
   const handleSearch = () => {
+    if (!user) {
+      toast.info('Please create an account to search and apply for Tamil Nadu jobs.')
+      navigate('/register')
+      return
+    }
     const params = new URLSearchParams()
     if (query) params.set('q', query)
     if (location) params.set('loc', location)
     if (categoryId !== 'all') params.set('cat', categoryId)
     navigate(`/student/find-jobs?${params.toString()}`)
-  }
-
-  const handleDemoPortal = async (role: 'student' | 'employer' | 'admin') => {
-    await quickDemoLogin(role)
-    navigate(role === 'student' ? '/student' : role === 'employer' ? '/employer' : '/admin')
   }
 
   return (
@@ -143,7 +153,7 @@ export function LandingPage() {
                     key={chip.label}
                     type="button"
                     onClick={() =>
-                      navigate(
+                      goToJobsOrSignup(
                         `/student/find-jobs?q=${encodeURIComponent(chip.q)}&loc=${encodeURIComponent(chip.loc)}`
                       )
                     }
@@ -152,32 +162,6 @@ export function LandingPage() {
                     {chip.label}
                   </button>
                 ))}
-              </div>
-
-              {/* Quick Demo Portal Pills */}
-              <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-                <span className="font-medium text-slate-300 w-full sm:w-auto">Instant Demo:</span>
-                <button
-                  type="button"
-                  onClick={() => handleDemoPortal('student')}
-                  className="rounded-full border border-teal-400/40 bg-teal-500/20 px-3.5 py-2 sm:py-1.5 font-semibold text-white transition hover:bg-teal-500/35"
-                >
-                  Student Portal →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDemoPortal('employer')}
-                  className="rounded-full border border-white/25 bg-white/10 px-3.5 py-2 sm:py-1.5 font-semibold text-white transition hover:bg-white/20"
-                >
-                  Employer Portal →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDemoPortal('admin')}
-                  className="rounded-full border border-white/25 bg-white/10 px-3.5 py-2 sm:py-1.5 font-semibold text-white transition hover:bg-white/20"
-                >
-                  Admin Console →
-                </button>
               </div>
             </motion.div>
 
@@ -320,7 +304,7 @@ export function LandingPage() {
               Gigs tailored to student life
             </h2>
           </div>
-          <Link to="/student/find-jobs">
+          <Link to={user ? '/student/find-jobs' : '/register'}>
             <Button variant="outline">
               Explore All Categories <ArrowRight className="h-4 w-4" />
             </Button>
@@ -345,7 +329,7 @@ export function LandingPage() {
                 className={idx === 0 || idx === 3 ? 'lg:col-span-2' : ''}
               >
                 <Link
-                  to={`/student/find-jobs?cat=${cat.id}`}
+                  to={user ? `/student/find-jobs?cat=${cat.id}` : '/register'}
                   className="group relative block overflow-hidden rounded-card border border-border bg-surface shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-card"
                 >
                   <div className="relative h-44 w-full overflow-hidden">
@@ -488,7 +472,7 @@ export function LandingPage() {
               Featured & urgent shifts nearby
             </h2>
           </div>
-          <Link to="/student/find-jobs" className="w-full sm:w-auto">
+          <Link to={user ? '/student/find-jobs' : '/register'} className="w-full sm:w-auto">
             <Button variant="accent" className="w-full sm:w-auto">
               View All {activeJobs.length} Jobs <ArrowRight className="h-4 w-4" />
             </Button>
@@ -540,7 +524,7 @@ export function LandingPage() {
                 Madurai, or Trichy—to discover verified part-time roles nearby.
               </p>
               <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-2">
-                <Link to="/student/find-jobs" className="w-full sm:w-auto">
+                <Link to={user ? '/student/find-jobs' : '/register'} className="w-full sm:w-auto">
                   <Button variant="default" size="lg" className="w-full sm:w-auto">
                     <MapPin className="h-4 w-4 text-teal-400" />
                     Search by Place
@@ -573,7 +557,7 @@ export function LandingPage() {
                       transition={{ duration: 0.3, delay: idx * 0.05 }}
                     >
                       <Link
-                        to={`/student/find-jobs?loc=${encodeURIComponent(city)}`}
+                        to={user ? `/student/find-jobs?loc=${encodeURIComponent(city)}` : '/register'}
                         className="group block rounded-card border border-border bg-surface-elevated p-4 shadow-soft transition-all hover:-translate-y-1 hover:border-teal-500/50 hover:shadow-card"
                       >
                         <div className="flex items-center justify-between">

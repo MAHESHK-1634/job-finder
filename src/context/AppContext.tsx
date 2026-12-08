@@ -98,14 +98,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const quickDemoLogin = useCallback(async (role: UserRole) => {
-    const emailMap: Record<UserRole, string> = {
-      student: 'aarav.sharma@nearjob.in',
-      employer: 'hiring@thirdwavebrew.in',
-      admin: 'admin@nearjob.in',
+    const creds: Record<UserRole, { email: string; password: string }> = {
+      student: { email: 'student@gmail.com', password: 'student@123' },
+      employer: { email: 'employe@gmail.com', password: 'employe@123' },
+      admin: { email: 'admin@gmail.com', password: 'admin@123' },
     }
+    const { email, password } = creds[role]
     const logged = await loginWithEmail({
-      email: emailMap[role],
-      password: 'Password@123',
+      email,
+      password,
       role,
     })
     setUser(logged)

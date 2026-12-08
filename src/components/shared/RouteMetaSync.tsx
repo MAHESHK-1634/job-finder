@@ -73,6 +73,11 @@ const ROUTE_META_MAP: Record<string, RouteMeta> = {
     description: 'Platform analytics, moderation queue, and user directory.',
     noIndex: true,
   },
+  '/admin/login': {
+    title: 'Admin Console Sign In — NearJob Tamil Nadu',
+    description: 'Administrator sign-in for NearJob Tamil Nadu moderation and analytics.',
+    noIndex: true,
+  },
 }
 
 function setMetaTag(name: string, content: string, isProperty = false) {
