@@ -99,6 +99,7 @@ export function AppRoutes() {
             <Route path="messages" element={<StudentMessagesPage />} />
             <Route path="notifications" element={<StudentNotificationsPage />} />
             <Route path="profile" element={<StudentProfilePage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           {/* Employer Portal */}
@@ -111,6 +112,7 @@ export function AppRoutes() {
             <Route path="profile" element={<BusinessProfilePage />} />
             <Route path="reviews" element={<EmployerStudentReviewsPage />} />
             <Route path="settings" element={<EmployerSettingsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
 
           {/* Admin Dashboard */}
@@ -121,6 +123,7 @@ export function AppRoutes() {
             <Route path="reports" element={<ReportsModerationPage />} />
             <Route path="reviews" element={<ReviewsModerationPage />} />
             <Route path="analytics" element={<AdminAnalyticsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </Suspense>

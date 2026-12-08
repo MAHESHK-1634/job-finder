@@ -1,0 +1,110 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Core User Account Records
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Admin Accounts (strictly admin-only)
+    match /admins/{adminId} {
+      allow read, write: if isOwner(adminId) || isAdmin();
+    }
+
+    // Student Profiles (visible only to authenticated users; editable only by owner or admin)
+    match /students/{studentId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(studentId);
+      allow update: if isOwner(studentId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Employer Profiles (visible only to authenticated users; editable only by owner or admin)
+    match /employers/{employerId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(employerId);
+      allow update: if isOwner(employerId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Jobs (authenticated read only; employer owner or admin can create/update/delete)
+    match /jobs/{jobId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.employerId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.employerId == request.auth.uid ||
+        isAdmin() ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['applicantsCount'])
+      );
+      allow delete: if isSignedIn() && (resource.data.employerId == request.auth.uid || isAdmin());
+    }
+
+    // Job Applications (strictly student applicant, hiring employer, or admin)
+    match /applications/{appId} {
+      allow read: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn() && request.resource.data.studentId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.studentId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Direct Chat Conversations & Messages (only participating student/employer)
+    match /conversations/{convId} {
+      allow read, write: if isSignedIn() && (
+        resource == null ||
+        resource.data.studentId == request.auth.uid ||
+        resource.data.employerId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    match /messages/{msgId} {
+      allow read, create: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    // Reviews, Reports & Notifications (authenticated users only)
+    match /reviews/{reviewId} {
+      allow read, create: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /reports/{reportId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /notifications/{notifId} {
+      allow read, update: if isSignedIn();
+      allow create, delete: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -40,12 +40,26 @@ export async function markAllNotificationsRead(role: UserRole): Promise<void> {
 
 export async function getAllStudents(): Promise<Student[]> {
   const snap = await getDocs(collection(firestore, 'students'))
-  return dedupeById(snap.docs.map((d) => ({ ...(d.data() as Student), id: d.id })))
+  return dedupeById(
+    snap.docs.map((d) => {
+      const data = d.data() as Student & { password?: string }
+      const { password: _pw, ...safe } = data
+      void _pw
+      return { ...safe, id: d.id }
+    })
+  )
 }
 
 export async function getAllEmployers(): Promise<Employer[]> {
   const snap = await getDocs(collection(firestore, 'employers'))
-  return dedupeById(snap.docs.map((d) => ({ ...(d.data() as Employer), id: d.id })))
+  return dedupeById(
+    snap.docs.map((d) => {
+      const data = d.data() as Employer & { password?: string }
+      const { password: _pw, ...safe } = data
+      void _pw
+      return { ...safe, id: d.id }
+    })
+  )
 }
 
 export async function getAllApplicationsForAdmin(): Promise<Application[]> {

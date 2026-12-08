@@ -507,9 +507,6 @@ export function getCurrentAuthUser(): AuthUser | null {
 }
 
 export function subscribeToAuthChanges(onChange: (user: AuthUser | null) => void): () => void {
-  // Attempt best-effort provisioning of default backend login collections
-  void ensureDefaultBackendAccounts().catch(() => {})
-
   return onAuthStateChanged(auth, async (fbUser) => {
     if (!fbUser) {
       // Preserve Firestore-collection session if user logged in via Firestore collection directly

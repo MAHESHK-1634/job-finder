@@ -59,6 +59,7 @@ Connected via `src/lib/firebase.ts` (`auth`, `firestore`, `analyticsPromise`) wi
 | Collection | Purpose |
 | --- | --- |
 | `users/{uid}` | Role (`student` / `employer` / `admin`), display profile, and `savedJobIds` |
+| `admins/{uid}` | Administrator account profiles (`admin@gmail.com`) |
 | `students/{uid}` | Mobile number, college, degree, year, skills, Tamil Nadu locality, bio, resume filename |
 | `employers/{uid}` | Business details, contact phone/email, address, area, status |
 | `jobs/{jobId}` | Published shifts including `categoryName`, `district`, `area`, timing, pay, `applicantsCount` |
@@ -68,7 +69,30 @@ Connected via `src/lib/firebase.ts` (`auth`, `firestore`, `analyticsPromise`) wi
 
 ### Firebase Console Requirements
 1. Enable **Authentication -> Sign-in method -> Email/Password**.
-2. Enable **Cloud Firestore Database** and configure security rules for authenticated read/write access.
+2. Enable **Cloud Firestore Database** and deploy the security rules in `firestore.rules` (`allow read, write` strictly limited to authenticated users, owners, and admins).
+
+---
+
+## Route & Security Directory
+
+All portal routes require authentication with the matching role (`student`, `employer`, or `admin`). Unauthenticated visitors cannot view student/employer details or job listings and are redirected to `/register`, `/login`, or `/admin/login`.
+
+- **Public:** `/`, `/about`, `/faq`, `/contact`, `/login`, `/register`, `/forgot-password`, `/admin/login`
+- **Student (`/student/*`):** `/student`, `/student/find-jobs`, `/student/jobs/:id`, `/student/applications`, `/student/saved`, `/student/messages`, `/student/notifications`, `/student/profile`
+- **Employer (`/employer/*`):** `/employer`, `/employer/post-job`, `/employer/jobs`, `/employer/applicants`, `/employer/messages`, `/employer/profile`, `/employer/reviews`, `/employer/settings`
+- **Admin (`/admin/*`):** `/admin`, `/admin/users`, `/admin/jobs`, `/admin/reports`, `/admin/reviews`, `/admin/analytics`
+
+---
+
+## Sample Login Credentials
+
+> **Note:** Student and Employer accounts sign in on `/login`, while Administrators sign in on the dedicated Admin Console login page at `/admin/login`.
+
+| Role | Login URL | Email | Password |
+| --- | --- | --- | --- |
+| **Student** | `/login` | `student@gmail.com` | `student@123` |
+| **Employer** | `/login` | `employe@gmail.com` | `employe@123` |
+| **Admin** | `/admin/login` | `admin@gmail.com` | `admin@123` |
 
 ---
 

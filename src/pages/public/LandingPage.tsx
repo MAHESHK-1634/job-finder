@@ -25,10 +25,9 @@ import { EmptyState } from '@/components/shared/EmptyState'
 import { AnimatedCounter } from '@/components/shared/StatCard'
 import { JOB_CATEGORY_PRESETS, PUBLIC_FAQS } from '@/lib/constants'
 import { getJobs } from '@/services/jobService'
-import { getAllEmployers, getAllStudents } from '@/services/adminService'
 import { getReviews } from '@/services/profileService'
 import { useApp } from '@/context/AppContext'
-import { Employer, Job, Review, Student } from '@/types'
+import { Job, Review } from '@/types'
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -43,16 +42,17 @@ export function LandingPage() {
   const { user, savedJobIds, toggleSaveJob } = useApp()
   const navigate = useNavigate()
   const [activeJobs, setActiveJobs] = useState<Job[]>([])
-  const [employers, setEmployers] = useState<Employer[]>([])
-  const [students, setStudents] = useState<Student[]>([])
   const [reviews, setReviews] = useState<Review[]>([])
 
   useEffect(() => {
+    if (!user?.id) {
+      setActiveJobs([])
+      setReviews([])
+      return
+    }
     getJobs({ sortBy: 'match' }).then(setActiveJobs).catch(() => setActiveJobs([]))
-    getAllEmployers().then(setEmployers).catch(() => setEmployers([]))
-    getAllStudents().then(setStudents).catch(() => setStudents([]))
     getReviews().then(setReviews).catch(() => setReviews([]))
-  }, [])
+  }, [user?.id])
 
   const featuredJobs = activeJobs.slice(0, 6)
 
@@ -230,9 +230,9 @@ export function LandingPage() {
               </div>
               <div>
                 <p className="font-heading text-2xl font-extrabold">
-                  <AnimatedCounter value={students.length} />
+                  {user ? <AnimatedCounter value={activeJobs.length} /> : 'Live'}
                 </p>
-                <p className="text-xs text-slate-300">Tamil Nadu Campus Students</p>
+                <p className="text-xs text-slate-300">Tamil Nadu Campus Network</p>
               </div>
             </div>
             <div className="flex items-center gap-3.5 rounded-control bg-white/5 px-4 py-3 backdrop-blur-sm">
@@ -241,9 +241,9 @@ export function LandingPage() {
               </div>
               <div>
                 <p className="font-heading text-2xl font-extrabold">
-                  <AnimatedCounter value={employers.length} />
+                  38
                 </p>
-                <p className="text-xs text-slate-300">Registered Local Employers</p>
+                <p className="text-xs text-slate-300">Tamil Nadu Districts Covered</p>
               </div>
             </div>
             <div className="flex items-center gap-3.5 rounded-control bg-white/5 px-4 py-3 backdrop-blur-sm">
@@ -252,41 +252,18 @@ export function LandingPage() {
               </div>
               <div>
                 <p className="font-heading text-2xl font-extrabold">
-                  <AnimatedCounter value={activeJobs.length} />
+                  {user ? <AnimatedCounter value={activeJobs.length} /> : '100%'}
                 </p>
-                <p className="text-xs text-slate-300">Active Shifts Across TN</p>
+                <p className="text-xs text-slate-300">
+                  {user ? 'Active Shifts Loaded' : 'Auth-Protected Student & Employer Data'}
+                </p>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* REGISTERED EMPLOYERS MARQUEE */}
-      {employers.length > 0 && (
-        <section className="border-b border-border bg-surface py-6 overflow-hidden">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-4">
-            <p className="text-center text-xs font-bold uppercase tracking-widest text-text-muted">
-              Trusted by Local Businesses Across Tamil Nadu
-            </p>
-          </div>
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-3 px-4 sm:px-6 lg:px-8">
-            {employers.map((emp) => (
-              <div
-                key={emp.id}
-                className="inline-flex items-center gap-2.5 rounded-full border border-border bg-surface-elevated px-4 py-2 text-sm font-semibold text-text-main shadow-soft"
-              >
-                <img
-                  src={emp.logo}
-                  alt={emp.name}
-                  className="h-6 w-6 rounded-full object-cover"
-                />
-                <span>{emp.name}</span>
-                {emp.verified && <ShieldCheck className="h-4 w-4 text-teal-500" />}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* AUTHENTICATION PRIVACY NOTICE */}
 
       {/* BENTO CATEGORIES GRID */}
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
@@ -479,13 +456,22 @@ export function LandingPage() {
           </Link>
         </div>
 
-        {featuredJobs.length === 0 ? (
+        {!user ? (
+          <div className="mt-8">
+            <EmptyState
+              title="Sign up or sign in to view live Tamil Nadu job shifts"
+              description="Job details, pay rates, and verified employer contacts are visible only to authenticated NearJob members."
+              actionLabel="Create Free Account"
+              onAction={() => navigate('/register')}
+            />
+          </div>
+        ) : featuredJobs.length === 0 ? (
           <div className="mt-8">
             <EmptyState
               title="No active jobs published in Firebase yet"
               description="Employer-posted shifts across Tamil Nadu will appear here live once published."
-              actionLabel="Post First Shift"
-              onAction={() => navigate('/employer/post-job')}
+              actionLabel={user.role === 'employer' ? 'Post First Shift' : 'Browse Jobs'}
+              onAction={() => navigate(user.role === 'employer' ? '/employer/post-job' : '/student/find-jobs')}
             />
           </div>
         ) : (

@@ -15,7 +15,10 @@ export async function getStudentById(id: string): Promise<Student | null> {
   if (!id) return null
   const snap = await getDoc(doc(firestore, 'students', id))
   if (!snap.exists()) return null
-  return { ...(snap.data() as Student), id: snap.id }
+  const data = snap.data() as Student & { password?: string }
+  const { password: _pw, ...safe } = data
+  void _pw
+  return { ...safe, id: snap.id }
 }
 
 export async function updateStudentProfile(id: string, patch: Partial<Student>): Promise<Student> {
@@ -43,7 +46,10 @@ export async function getEmployerById(id: string): Promise<Employer | null> {
   if (!id) return null
   const snap = await getDoc(doc(firestore, 'employers', id))
   if (!snap.exists()) return null
-  return { ...(snap.data() as Employer), id: snap.id }
+  const data = snap.data() as Employer & { password?: string }
+  const { password: _pw, ...safe } = data
+  void _pw
+  return { ...safe, id: snap.id }
 }
 
 export async function updateEmployerProfile(id: string, patch: Partial<Employer>): Promise<Employer> {
